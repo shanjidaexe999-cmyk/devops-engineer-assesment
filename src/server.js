@@ -21,6 +21,10 @@ app.get("/metrics", (req, res) => {
   res.send("app_up 1\n");
 });
 
-app.listen(PORT, "0.0.0.0", () => {
-  console.log("Server running on port " + PORT);
-});
+if (require.main === module) {
+  app.listen(PORT, "0.0.0.0", () => {
+    console.log("Server running on port " + PORT);
+  });
+}
+
+module.exports = app;
