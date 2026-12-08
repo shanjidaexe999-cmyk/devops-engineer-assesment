@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    container_name: devops-assesment-compose
+    ports:
+      - "3002:3000"
+    restart: unless-stopped
+
+
