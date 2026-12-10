@@ -17,10 +17,39 @@ describe("DevOps Assessment API Tests", () => {
     expect(response.body.status).toBe("healthy");
   });
 
-  test("GET /metrics should return app_up 1", async () => {
+  test("GET /metrics should expose Prometheus metrics", async () => {
     const response = await request(app).get("/metrics");
 
     expect(response.statusCode).toBe(200);
-    expect(response.text).toBe("app_up 1\n");
+    expect(response.text).toContain("app_up 1");
+    expect(response.text).toContain("app_http_requests_total");
+    expect(response.text).toContain("app_http_errors_total");
+    expect(response.text).toContain("app_http_request_duration_seconds");
+  });
+
+  test("Unknown route should increment error counter and produce JSON log", async () => {
+    const consoleSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+
+    try {
+      const response = await request(app).get("/unknown-route");
+
+      expect(response.statusCode).toBe(404);
+
+      expect(consoleSpy).toHaveBeenCalled();
+
+      const logEntry = JSON.parse(consoleSpy.mock.calls[0][0]);
+
+      expect(logEntry.level).toBe("warn");
+      expect(logEntry.statusCode).toBe(404);
+      expect(logEntry.message).toBe("HTTP request completed");
+
+      const metrics = await request(app).get("/metrics");
+
+      expect(metrics.text).toContain(
+        'app_http_errors_total{method="GET",route="unmatched",status_code="404"} 1'
+      );
+    } finally {
+      consoleSpy.mockRestore();
+    }
   });
 });
