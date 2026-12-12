@@ -46,7 +46,7 @@ jobs:
         run: docker build -t devops-assesment:ci .
 
       - name: Scan Docker image with Trivy
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.30.0
         with:
           image-ref: devops-assesment:ci
           format: table
