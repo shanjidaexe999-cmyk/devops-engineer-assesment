@@ -46,11 +46,12 @@ jobs:
         run: docker build -t devops-assesment:ci .
 
       - name: Scan Docker image with Trivy
-        uses: aquasecurity/trivy-action@v0.33.1
-        with:
-          image-ref: devops-assesment:ci
-          format: table
-          exit-code: '1'
-          ignore-unfixed: true
-          vuln-type: os,library
-          severity: CRITICAL
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:0.65.0 image \
+            --exit-code 1 \
+            --ignore-unfixed \
+            --vuln-type os,library \
+            --severity CRITICAL \
+            devops-assesment:ci
