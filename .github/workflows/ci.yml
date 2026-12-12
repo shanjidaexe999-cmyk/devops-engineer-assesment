@@ -6,8 +6,12 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   test:
+    name: Test, Lint and Security Scan
     runs-on: ubuntu-latest
 
     steps:
@@ -23,5 +27,30 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Run ESLint
+        run: npm run lint
+
       - name: Run automated tests
         run: npm test
+
+      - name: Run test coverage
+        run: npm run test:coverage
+
+      - name: Lint Dockerfile with Hadolint
+        run: docker run --rm -i hadolint/hadolint < Dockerfile
+
+      - name: Lint Bash script with ShellCheck
+        run: docker run --rm -i koalaman/shellcheck:stable - < scripts/system_health.sh
+
+      - name: Build Docker image
+        run: docker build -t devops-assesment:ci .
+
+      - name: Scan Docker image with Trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: devops-assesment:ci
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL
